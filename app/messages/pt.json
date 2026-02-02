@@ -1,0 +1,21 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"hello_world": "Hello, {name} from pt!",
+	"welcome_to_sveltekit": "Bem-vindo ao SvelteKit",
+	"visit_docs": "Visite {link} para ler a documentação",
+	"sign_in_title": "Entrar",
+	"sign_up_title": "Criar conta",
+	"email_label": "Endereço de e-mail",
+	"email_placeholder": "Endereço de e-mail",
+	"password_label": "Palavra-passe",
+	"password_placeholder": "Palavra-passe",
+	"password_confirm_label": "Confirmar palavra-passe",
+	"password_confirm_placeholder": "Confirmar palavra-passe",
+	"sign_in_button": "Entrar",
+	"sign_up_button": "Criar conta",
+	"have_account": "Já tem uma conta? Entrar",
+	"need_account": "Precisa de uma conta? Inscrever-se",
+	"account_title": "Conta",
+	"name_label": "Nome",
+	"logout_button": "Sair"
+}

@@ -117,6 +117,7 @@ Instructions for high-quality Svelte applications with Tailwind CSS styling and 
 - Validate data both client-side and server-side
 - Handle file uploads and complex form scenarios
 - Implement proper accessibility with labels and ARIA attributes
+- Use Zod schemas for consistent validation logic
 
 ### Data Fetching
 

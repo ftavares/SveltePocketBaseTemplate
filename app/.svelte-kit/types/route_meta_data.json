@@ -1,0 +1,13 @@
+{
+	"/(protected)": [
+		"src/routes/(protected)/+layout.server.ts"
+	],
+	"/": [],
+	"/(protected)/account": [
+		"src/routes/(protected)/account/+page.server.ts",
+		"src/routes/(protected)/+layout.server.ts"
+	],
+	"/auth": [
+		"src/routes/auth/+page.server.ts"
+	]
+}
