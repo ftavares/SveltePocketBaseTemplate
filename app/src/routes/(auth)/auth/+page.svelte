@@ -22,6 +22,17 @@
 	// Combine server and client errors
 	let errors = $derived(data?.errors || clientErrors);
 
+	// Clear form when switching between sign in and sign up
+	let previousIsSignUp = isSignUp;
+	$effect(() => {
+		// Only clear when actually switching, not on initial render
+		if (previousIsSignUp !== isSignUp) {
+			formValues = { email: '', password: '', passwordConfirm: '' };
+			clientErrors = {};
+			previousIsSignUp = isSignUp;
+		}
+	});
+
 	function validateField(field: 'email' | 'password' | 'passwordConfirm', value: string) {
 		formValues[field] = value;
 

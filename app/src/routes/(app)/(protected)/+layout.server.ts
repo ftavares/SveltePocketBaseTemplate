@@ -5,7 +5,7 @@ import { createPocketBaseInstance, getUserFromPB } from '$lib/server/pb';
 export const load: LayoutServerLoad = async ({ request, cookies }) => {
 	const pb = createPocketBaseInstance();
 	const cookie = cookies.get('pb_auth') ?? '';
-	
+
 	pb.authStore.loadFromCookie(cookie);
 
 	if (!pb.authStore.isValid) {
