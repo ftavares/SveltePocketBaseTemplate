@@ -27,15 +27,17 @@ export {};
 
 declare module "$app/types" {
 	export interface AppTypes {
-		RouteId(): "/(protected)" | "/" | "/(protected)/account" | "/auth";
+		RouteId(): "/(auth)" | "/(app)/(protected)" | "/(app)" | "/" | "/(app)/(protected)/account" | "/(auth)/auth";
 		RouteParams(): {
 			
 		};
 		LayoutParams(): {
-			"/(protected)": Record<string, never>;
+			"/(auth)": Record<string, never>;
+			"/(app)/(protected)": Record<string, never>;
+			"/(app)": Record<string, never>;
 			"/": Record<string, never>;
-			"/(protected)/account": Record<string, never>;
-			"/auth": Record<string, never>
+			"/(app)/(protected)/account": Record<string, never>;
+			"/(auth)/auth": Record<string, never>
 		};
 		Pathname(): "/" | "/account" | "/account/" | "/auth" | "/auth/";
 		ResolvedPathname(): `${"" | `/${string}`}${ReturnType<AppTypes['Pathname']>}`;

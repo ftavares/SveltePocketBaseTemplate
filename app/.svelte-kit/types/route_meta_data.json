@@ -1,13 +1,17 @@
 {
-	"/(protected)": [
-		"src/routes/(protected)/+layout.server.ts"
+	"/(auth)": [],
+	"/(app)/(protected)": [
+		"src/routes/(app)/(protected)/+layout.server.ts"
 	],
-	"/": [],
-	"/(protected)/account": [
-		"src/routes/(protected)/account/+page.server.ts",
-		"src/routes/(protected)/+layout.server.ts"
+	"/(app)": [],
+	"/": [
+		"src/routes/+page.server.ts"
 	],
-	"/auth": [
-		"src/routes/auth/+page.server.ts"
+	"/(app)/(protected)/account": [
+		"src/routes/(app)/(protected)/account/+page.server.ts",
+		"src/routes/(app)/(protected)/+layout.server.ts"
+	],
+	"/(auth)/auth": [
+		"src/routes/(auth)/auth/+page.server.ts"
 	]
 }

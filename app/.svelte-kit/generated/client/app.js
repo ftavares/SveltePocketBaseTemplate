@@ -8,15 +8,18 @@ export const nodes = [
 	() => import('./nodes/2'),
 	() => import('./nodes/3'),
 	() => import('./nodes/4'),
-	() => import('./nodes/5')
+	() => import('./nodes/5'),
+	() => import('./nodes/6'),
+	() => import('./nodes/7'),
+	() => import('./nodes/8')
 ];
 
-export const server_loads = [2];
+export const server_loads = [4];
 
 export const dictionary = {
-		"/": [3],
-		"/(protected)/account": [~4,[2]],
-		"/auth": [~5]
+		"/": [~6],
+		"/(app)/(protected)/account": [~7,[2,4],[3]],
+		"/(auth)/auth": [~8,[5]]
 	};
 
 export const hooks = {
