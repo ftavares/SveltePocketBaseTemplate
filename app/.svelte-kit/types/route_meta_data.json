@@ -11,7 +11,19 @@
 		"src/routes/(app)/(protected)/account/+page.server.ts",
 		"src/routes/(app)/(protected)/+layout.server.ts"
 	],
+	"/api/verify-email": [
+		"src/routes/api/verify-email/+server.ts"
+	],
 	"/(auth)/auth": [
 		"src/routes/(auth)/auth/+page.server.ts"
+	],
+	"/(auth)/forgot-password": [
+		"src/routes/(auth)/forgot-password/+page.server.ts"
+	],
+	"/(auth)/reset-password": [
+		"src/routes/(auth)/reset-password/+page.server.ts"
+	],
+	"/(auth)/verify-email": [
+		"src/routes/(auth)/verify-email/+page.server.ts"
 	]
 }

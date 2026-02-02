@@ -27,7 +27,7 @@ export {};
 
 declare module "$app/types" {
 	export interface AppTypes {
-		RouteId(): "/(auth)" | "/(app)/(protected)" | "/(app)" | "/" | "/(app)/(protected)/account" | "/(auth)/auth";
+		RouteId(): "/(auth)" | "/(app)/(protected)" | "/(app)" | "/" | "/(app)/(protected)/account" | "/api" | "/api/verify-email" | "/(auth)/auth" | "/(auth)/forgot-password" | "/(auth)/reset-password" | "/(auth)/verify-email";
 		RouteParams(): {
 			
 		};
@@ -37,9 +37,14 @@ declare module "$app/types" {
 			"/(app)": Record<string, never>;
 			"/": Record<string, never>;
 			"/(app)/(protected)/account": Record<string, never>;
-			"/(auth)/auth": Record<string, never>
+			"/api": Record<string, never>;
+			"/api/verify-email": Record<string, never>;
+			"/(auth)/auth": Record<string, never>;
+			"/(auth)/forgot-password": Record<string, never>;
+			"/(auth)/reset-password": Record<string, never>;
+			"/(auth)/verify-email": Record<string, never>
 		};
-		Pathname(): "/" | "/account" | "/account/" | "/auth" | "/auth/";
+		Pathname(): "/" | "/account" | "/account/" | "/api" | "/api/" | "/api/verify-email" | "/api/verify-email/" | "/auth" | "/auth/" | "/forgot-password" | "/forgot-password/" | "/reset-password" | "/reset-password/" | "/verify-email" | "/verify-email/";
 		ResolvedPathname(): `${"" | `/${string}`}${ReturnType<AppTypes['Pathname']>}`;
 		Asset(): "/robots.txt" | string & {};
 	}
