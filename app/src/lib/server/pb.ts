@@ -29,5 +29,5 @@ export function getUserFromPB(pb: PocketBase): AuthModel | null {
  * @returns Cookie string
  */
 export function serializeAuthCookie(pb: PocketBase): string {
-	return pb.authStore.exportToCookie({ httpOnly: false });
+	return pb.authStore.exportToCookie();
 }

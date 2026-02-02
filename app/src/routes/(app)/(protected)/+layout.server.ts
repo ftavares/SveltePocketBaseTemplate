@@ -1,18 +1,14 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { createPocketBaseInstance, getUserFromPB } from '$lib/server/pb';
+import { getUserFromPB } from '$lib/server/pb';
 
-export const load: LayoutServerLoad = async ({ request, cookies }) => {
-	const pb = createPocketBaseInstance();
-	const cookie = cookies.get('pb_auth') ?? '';
-
-	pb.authStore.loadFromCookie(cookie);
-
-	if (!pb.authStore.isValid) {
+export const load: LayoutServerLoad = async ({ locals }) => {
+	// Reuse PocketBase instance from hooks
+	if (!locals.pb?.authStore.isValid) {
 		redirect(302, '/auth');
 	}
 
-	const user = getUserFromPB(pb);
+	const user = getUserFromPB(locals.pb);
 
 	return {
 		user

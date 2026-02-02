@@ -23,9 +23,16 @@
 	let errors = $derived(data?.errors || clientErrors);
 
 	// Clear form when switching between sign in and sign up
-	let previousIsSignUp = isSignUp;
+	let previousIsSignUp = $state(false);
+	let initialized = $state(false);
+
 	$effect(() => {
-		// Only clear when actually switching, not on initial render
+		if (!initialized) {
+			previousIsSignUp = isSignUp;
+			initialized = true;
+			return;
+		}
+
 		if (previousIsSignUp !== isSignUp) {
 			formValues = { email: '', password: '', passwordConfirm: '' };
 			clientErrors = {};
@@ -221,7 +228,17 @@
 				</button>
 			</div>
 
-			<div class="text-center">
+			<div class="space-y-2 text-center">
+				{#if !isSignUp}
+					<div>
+						<a
+							href="/forgot-password"
+							class="text-sm text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
+						>
+							Forgot your password?
+						</a>
+					</div>
+				{/if}
 				<button
 					type="button"
 					onclick={() => (isSignUp = !isSignUp)}
