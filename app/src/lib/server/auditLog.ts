@@ -16,7 +16,9 @@ export enum AuditEventType {
 	ACCOUNT_UNLOCKED = 'account_unlocked',
 	FAILED_LOGIN = 'failed_login',
 	RATE_LIMIT_EXCEEDED = 'rate_limit_exceeded',
-	TOKEN_REFRESH = 'token_refresh'
+	TOKEN_REFRESH = 'token_refresh',
+	USER_APPROVED = 'user_approved',
+	USER_REJECTED = 'user_rejected'
 }
 
 export interface AuditEvent {

@@ -12,12 +12,37 @@ import {
 	formatLockoutTime
 } from '$lib/server/accountLockout';
 import { logAuditEvent, AuditEventType } from '$lib/server/auditLog';
+import {
+	isUserApproved,
+	getUserApprovalStatus,
+	ensureUserAccessRecord
+} from '$lib/server/approvalSystem';
 
 export const load = async ({ locals }: { locals: App.Locals }) => {
 	// Redirect to account if already authenticated
 	if (locals.pb?.authStore.isValid) {
-		logger.debug('User already authenticated, redirecting to /account');
-		redirect(302, '/account');
+		const userId = locals.pb.authStore.model?.id;
+		var isApproved = false;
+		if (!userId) {
+			redirect(302, '/auth');
+		}
+
+		try {
+			// Check if user is approved
+			isApproved = await isUserApproved(userId);
+		} catch (error) {
+			// Redirect to pending approval if we can't check
+			redirect(302, '/pending-approval');
+		}
+
+		if (isApproved) {
+			logger.debug('User already authenticated and approved, redirecting to /account');
+			redirect(302, '/account');
+		} else {
+			// Unapproved users should go to pending approval page
+			logger.debug('User authenticated but not approved, redirecting to /pending-approval');
+			redirect(302, '/pending-approval');
+		}
 	}
 
 	return {
@@ -71,6 +96,9 @@ export const actions = {
 				passwordConfirm
 			});
 
+			// Create user access record
+			await ensureUserAccessRecord(user.id);
+
 			// Send verification email
 			try {
 				await pb.collection('users').requestVerification(email);
@@ -84,35 +112,32 @@ export const actions = {
 				});
 			} catch (verifyError) {
 				logger.warn('Failed to send verification email:', verifyError);
-				// Don't fail signup if verification email fails
 			}
 
-			// Auto sign in after registration
-			await pb.collection('users').authWithPassword(email, password);
+			// // Auto sign in after registration
+			// await pb.collection('users').authWithPassword(email, password);
 
-			// Set cookie
-			const cookie = serializeAuthCookie(pb);
-			cookies.set('pb_auth', cookie, {
-				path: '/',
-				httpOnly: true,
-				sameSite: 'lax',
-				secure: process.env.NODE_ENV === 'production',
-				maxAge: 60 * 60 * 24 * 7 // 7 days
-			});
+			// // Set cookie
+			// const cookie = serializeAuthCookie(pb);
+			// cookies.set('pb_auth', cookie, {
+			// 	path: '/',
+			// 	httpOnly: true,
+			// 	sameSite: 'lax',
+			// 	secure: process.env.NODE_ENV === 'production',
+			// 	maxAge: 60 * 60 * 24 * 7
+			// });
 
-			// Reset rate limit on successful signup
-			resetRateLimit(rateLimitKey);
+			// // Reset rate limit on successful signup
+			// resetRateLimit(rateLimitKey);
 
-			// Log successful signup
-			logAuditEvent({
-				eventType: AuditEventType.SIGNUP,
-				userId: user.id,
-				email,
-				ipAddress: clientIp,
-				success: true
-			});
-
-			// redirect(303, '/account');
+			// // Log successful signup
+			// logAuditEvent({
+			// 	eventType: AuditEventType.SIGNUP,
+			// 	userId: user.id,
+			// 	email,
+			// 	ipAddress: clientIp,
+			// 	success: true
+			// });
 		} catch (error) {
 			const authError = toAuthError(error);
 			logger.error('Sign up error:', authError);
@@ -194,6 +219,54 @@ export const actions = {
 			// Authenticate
 			await pb.collection('users').authWithPassword(data.email, data.password);
 
+			const userId = pb.authStore.record?.id;
+			const user = pb.authStore.record;
+			if (!userId || !user) {
+				pb.authStore.clear();
+				return fail(500, {
+					error: 'Authentication failed. Please try again.'
+				});
+			}
+			const approvalStatus = await getUserApprovalStatus(userId);
+
+			console.log('approvalStatus:', approvalStatus);
+			// Check if email is verified
+			if (!approvalStatus.verified) {
+				pb.authStore.clear();
+				logger.info(`Login attempt by unverified user: ${data.email}`);
+				logAuditEvent({
+					eventType: AuditEventType.SIGNIN,
+					userId,
+					email: data.email,
+					ipAddress: clientIp,
+					success: false,
+					metadata: { reason: 'email_not_verified' }
+				});
+
+				return fail(403, {
+					error: 'Please verify your email address before signing in.'
+				});
+			}
+
+			console.log('Approval Status:', approvalStatus);
+			// Check if user is approved
+			if (!approvalStatus.approved) {
+				pb.authStore.clear();
+				logger.info(`Login attempt by unapproved user: ${data.email}`);
+				logAuditEvent({
+					eventType: AuditEventType.SIGNIN,
+					userId,
+					email: data.email,
+					ipAddress: clientIp,
+					success: false,
+					metadata: { reason: 'not_approved' }
+				});
+
+				return fail(403, {
+					error: 'Your account is pending admin approval. You will be notified once it is approved.'
+				});
+			}
+
 			// Set cookie
 			const cookie = serializeAuthCookie(pb);
 			cookies.set('pb_auth', cookie, {
@@ -201,7 +274,7 @@ export const actions = {
 				httpOnly: true,
 				sameSite: 'lax',
 				secure: process.env.NODE_ENV === 'production',
-				maxAge: 60 * 60 * 24 * 7 // 7 days
+				maxAge: 60 * 60 * 24 * 7
 			});
 
 			// Reset both rate limit and account lockout on successful signin
@@ -211,13 +284,11 @@ export const actions = {
 			// Log successful signin
 			logAuditEvent({
 				eventType: AuditEventType.SIGNIN,
-				userId: pb.authStore.model?.id,
+				userId,
 				email: data.email,
 				ipAddress: clientIp,
 				success: true
 			});
-
-			// redirect(303, '/account');
 		} catch (error) {
 			// Record failed attempt for account lockout
 			const lockResult = recordFailedAttempt(data.email);
