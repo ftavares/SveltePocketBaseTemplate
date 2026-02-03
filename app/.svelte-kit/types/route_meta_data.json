@@ -14,11 +14,18 @@
 	"/api/verify-email": [
 		"src/routes/api/verify-email/+server.ts"
 	],
+	"/(app)/(protected)/approvals": [
+		"src/routes/(app)/(protected)/approvals/+page.server.ts",
+		"src/routes/(app)/(protected)/+layout.server.ts"
+	],
 	"/(auth)/auth": [
 		"src/routes/(auth)/auth/+page.server.ts"
 	],
 	"/(auth)/forgot-password": [
 		"src/routes/(auth)/forgot-password/+page.server.ts"
+	],
+	"/(auth)/pending-approval": [
+		"src/routes/(auth)/pending-approval/+page.server.ts"
 	],
 	"/(auth)/reset-password": [
 		"src/routes/(auth)/reset-password/+page.server.ts"

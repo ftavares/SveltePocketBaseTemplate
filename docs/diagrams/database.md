@@ -1,6 +1,7 @@
 # Database schema diagram
 
-This project uses PocketBase built-in authentication only. No custom collections or schema changes are permitted.
+This project uses PocketBase built-in authentication plus a custom `user_access` collection
+to store approval status and roles.
 
 ## Collections
 
@@ -21,6 +22,21 @@ Default PocketBase authentication collection.
 | lastResetSentAt        | datetime | Password reset timestamp         |
 | lastVerificationSentAt | datetime | Verification timestamp           |
 
+### user_access (custom)
+
+| Field           | Type     | Notes                                |
+| --------------- | -------- | ------------------------------------ |
+| id              | string   | Primary key                          |
+| user            | relation | Required, unique relation to `users` |
+| approved        | boolean  | Default false                        |
+| approvedAt      | datetime | Optional approval timestamp          |
+| approvedBy      | relation | Optional relation to `users` (admin) |
+| rejectionReason | string   | Optional rejection reason            |
+| role            | string   | Select: user or admin                |
+| created         | datetime | Record creation timestamp            |
+| updated         | datetime | Record update timestamp              |
+
 ## Relationships
 
-No additional collections or relations are used.
+- user_access.user → users.id (required, unique)
+- user_access.approvedBy → users.id (optional)

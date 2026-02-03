@@ -1,1 +1,1 @@
-export { default as component } from "../../../../src/routes/(auth)/verify-email/+page.svelte";
+export { default as component } from "../../../../src/routes/(auth)/pending-approval/+page.svelte";
