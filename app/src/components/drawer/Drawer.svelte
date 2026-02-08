@@ -23,13 +23,13 @@
 		<!-- svelte-ignore element_invalid_self_closing_tag -->
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<div
-			class="h-full w-screen cursor-pointer overflow-hidden bg-gray-500 transition-all duration-500 ease-initial {isDrawOpen
+			class="bg-neutral h-full w-screen cursor-pointer overflow-hidden transition-all duration-500 ease-initial {isDrawOpen
 				? 'opacity-50'
 				: 'opacity-0'}"
 			onclick={handleClickAway}
 		/>
 		<div
-			class="absolute {placement} top-0 h-full overflow-y-auto bg-base-100 shadow-xl transition-all duration-500 ease-initial {maxScreenSize} {isDrawOpen
+			class="absolute {placement} bg-base-100 top-0 h-full overflow-y-auto shadow-xl transition-all duration-500 ease-initial {maxScreenSize} {isDrawOpen
 				? 'w-screen'
 				: 'w-0'}"
 		>

@@ -16,13 +16,13 @@ const passwordSchema = z
 	.regex(/[0-9]/, 'Password must contain at least one number.');
 
 export const signInSchema = z.object({
-	email: emailSchema,
-	password: passwordSchema
+	email: emailSchema
 });
 
 export const signUpSchema = signInSchema
 	.extend({
-		passwordConfirm: passwordSchema
+		passwordConfirm: passwordSchema,
+		password: passwordSchema
 	})
 	.superRefine((data, ctx) => {
 		if (data.password !== data.passwordConfirm) {

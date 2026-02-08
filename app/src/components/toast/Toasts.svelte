@@ -4,9 +4,7 @@
 </script>
 
 {#if $toasts}
-	<section
-		class="pointer-events-none fixed bottom-0 left-0 z-[1000] my-4 flex w-full flex-col items-end justify-end px-4"
-	>
+	<section class="toast toast-end toast-bottom pointer-events-none z-[1000]">
 		{#each $toasts as toast, index (toast.id)}
 			<Toast
 				type={toast.type}

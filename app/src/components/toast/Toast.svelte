@@ -11,28 +11,17 @@
 	const getArticleClasses = (type: string) => {
 		switch (type) {
 			case 'error':
-				return 'bg-error text-error-content border-error-content';
+				return 'alert-error';
 			case 'success':
-				return 'bg-success text-success-content border-success-content';
+				return 'alert-success';
 			case 'info':
-				return 'bg-info text-info-content border-info-content';
-		}
-	};
-
-	const getButtonClasses = (type: string) => {
-		switch (type) {
-			case 'error':
-				return 'text-error-content';
-			case 'success':
-				return 'text-success-content';
-			case 'info':
-				return 'text-info-content';
+				return 'alert-info';
 		}
 	};
 </script>
 
 <article
-	class={`${getArticleClasses(type)} pointer-events-auto mt-0 flex w-80 rounded-md border px-6 py-3`}
+	class={`alert ${getArticleClasses(type)} pointer-events-auto mt-0 flex w-80 shadow`}
 	role="alert"
 	transition:fade
 >
@@ -44,15 +33,12 @@
 		<InfoIcon width="1.1em" />
 	{/if}
 
-	<div class="ml-4">
+	<div class="ml-1">
 		{@render children?.()}
 	</div>
 
 	{#if dismissible}
-		<button
-			class={`m-0 ml-auto border-0 bg-transparent p-0 ${getButtonClasses(type)}`}
-			onclick={() => dismiss('dismiss')}
-		>
+		<button class="btn btn-ghost btn-sm btn-circle ml-auto" onclick={() => dismiss('dismiss')}>
 			<CloseIcon width="0.8em" />
 		</button>
 	{/if}

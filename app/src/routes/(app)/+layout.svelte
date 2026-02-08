@@ -10,15 +10,17 @@
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
-<div class="flex min-h-screen flex-col">
-	<header class="bg-white shadow dark:bg-gray-800">
-		<div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-			<a href="/" class="text-xl font-bold text-gray-900 dark:text-white"> TestApp </a>
+<div class="bg-base-200 min-h-screen">
+	<header class="navbar bg-base-100 shadow">
+		<div
+			class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8"
+		>
+			<a href="/" class="text-lg font-semibold">TestApp</a>
 			<LanguageSwitcher />
 		</div>
 	</header>
 
-	<main class="flex-1">
+	<main class="min-h-[calc(100vh-4rem)]">
 		{@render children()}
 	</main>
 </div>
