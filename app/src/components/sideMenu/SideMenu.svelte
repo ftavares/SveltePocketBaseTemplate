@@ -40,17 +40,7 @@
 </script>
 
 <div class="bg-base-200 flex h-full w-full flex-col" class:w-16={collapsed}>
-	<nav class="flex h-full w-full flex-col overflow-hidden">
-		<div class="border-base-300 flex items-center justify-between border-b p-2">
-			<button
-				onclick={() => (collapsed = !collapsed)}
-				class="btn btn-ghost btn-sm"
-				title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-			>
-				<IconBars3 class={`h-5 w-5 transition-transform ${collapsed ? 'rotate-180' : ''}`} />
-			</button>
-		</div>
-
+	<nav class="flex h-full w-full flex-col overflow-visible">
 		<ul class="flex-1 overflow-y-auto py-4">
 			{#each items as item (item.id)}
 				<li class="relative">
@@ -58,7 +48,7 @@
 						<!-- Parent item with children -->
 						<button
 							onclick={() => toggleExpand(item.id)}
-							class="hover:bg-base-300 flex w-full items-center gap-3 px-4 py-3 text-left transition-colors"
+							class="hover:bg-base-300 flex w-full items-center gap-3 px-4 py-3 text-left whitespace-nowrap transition-colors"
 							title={collapsed ? item.label : ''}
 						>
 							{#if item.icon}
@@ -66,7 +56,7 @@
 								<Icon class="h-5 w-5" />
 							{/if}
 							{#if !collapsed}
-								<span class="flex-1">{item.label}</span>
+								<span class="min-w-0 flex-1 truncate">{item.label}</span>
 								<span
 									class="text-sm transition-transform"
 									class:rotate-90={expandedItems.has(item.id)}
@@ -94,7 +84,7 @@
 						<!-- Single item without children -->
 						<a
 							href={item.href ?? '#'}
-							class="hover:bg-base-300 flex items-center gap-3 px-4 py-3 transition-colors"
+							class="hover:bg-base-300 flex items-center gap-3 px-4 py-3 whitespace-nowrap transition-colors"
 							title={collapsed ? item.label : ''}
 						>
 							{#if item.icon}
@@ -102,7 +92,7 @@
 								<Icon class="h-5 w-5" />
 							{/if}
 							{#if !collapsed}
-								<span>{item.label}</span>
+								<span class="truncate">{item.label}</span>
 							{/if}
 						</a>
 					{/if}

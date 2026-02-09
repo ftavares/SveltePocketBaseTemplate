@@ -33,7 +33,7 @@
 
 {#if user}
 	<div class="border-base-300 border-t {collapsed ? 'p-2' : 'p-4'}">
-		<div class="dropdown dropdown-top w-full">
+		<div class={`dropdown ${collapsed ? 'dropdown-right dropdown-end' : 'dropdown-top'} w-full`}>
 			<div
 				tabindex="0"
 				role="button"
@@ -42,14 +42,14 @@
 					: 'justify-between px-3 py-2'} hover:bg-base-300 transition-colors"
 				title={collapsed ? user.name || user.email : ''}
 			>
-				<div class="flex items-center gap-2">
+				<div class="flex min-w-0 items-center gap-2">
 					<div
 						class="bg-primary text-primary-content flex h-8 w-8 items-center justify-center rounded-full"
 					>
 						{(user.name || user.email).charAt(0).toUpperCase()}
 					</div>
 					{#if !collapsed}
-						<span class="truncate text-sm font-medium">
+						<span class="truncate text-sm font-medium whitespace-nowrap">
 							{user.name || user.email}
 						</span>
 					{/if}
@@ -58,7 +58,9 @@
 					<IconChevronUp class="h-4 w-4" />
 				{/if}
 			</div>
-			<ul class="dropdown-content menu rounded-box bg-base-300 z-10 mb-2 w-full p-2 shadow">
+			<ul
+				class={`dropdown-content menu rounded-box bg-base-300 p-2 shadow ${collapsed ? 'fixed bottom-4 left-16 z-[1000] mb-0 w-64' : 'z-50 mb-2 w-full'}`}
+			>
 				<li class="menu-title">
 					<span>Theme</span>
 				</li>
