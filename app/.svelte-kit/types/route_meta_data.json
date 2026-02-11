@@ -30,6 +30,10 @@
 	"/(auth)/reset-password": [
 		"src/routes/(auth)/reset-password/+page.server.ts"
 	],
+	"/(app)/(protected)/users": [
+		"src/routes/(app)/(protected)/users/+page.server.ts",
+		"src/routes/(app)/(protected)/+layout.server.ts"
+	],
 	"/(auth)/verify-email": [
 		"src/routes/(auth)/verify-email/+page.server.ts"
 	]

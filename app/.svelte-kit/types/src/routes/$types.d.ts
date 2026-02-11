@@ -13,7 +13,7 @@ type OptionalUnion<U extends Record<string, any>, A extends keyof U = U extends 
 export type Snapshot<T = any> = Kit.Snapshot<T>;
 type PageServerParentData = EnsureDefined<LayoutServerData>;
 type PageParentData = EnsureDefined<LayoutData>;
-type LayoutRouteId = RouteId | "/" | "/(app)/(protected)/account" | "/(app)/(protected)/approvals" | "/(auth)/auth" | "/(auth)/forgot-password" | "/(auth)/pending-approval" | "/(auth)/reset-password" | "/(auth)/verify-email" | null
+type LayoutRouteId = RouteId | "/" | "/(app)/(protected)/account" | "/(app)/(protected)/approvals" | "/(app)/(protected)/users" | "/(auth)/auth" | "/(auth)/forgot-password" | "/(auth)/pending-approval" | "/(auth)/reset-password" | "/(auth)/verify-email" | null
 type LayoutParams = RouteParams & {  }
 type LayoutParentData = EnsureDefined<{}>;
 

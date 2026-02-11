@@ -16,7 +16,8 @@ export const nodes = [
 	() => import('./nodes/10'),
 	() => import('./nodes/11'),
 	() => import('./nodes/12'),
-	() => import('./nodes/13')
+	() => import('./nodes/13'),
+	() => import('./nodes/14')
 ];
 
 export const server_loads = [4];
@@ -25,11 +26,12 @@ export const dictionary = {
 		"/": [~6],
 		"/(app)/(protected)/account": [~7,[2,4],[3]],
 		"/(app)/(protected)/approvals": [~8,[2,4],[3]],
-		"/(auth)/auth": [~9,[5]],
-		"/(auth)/forgot-password": [~10,[5]],
-		"/(auth)/pending-approval": [~11,[5]],
-		"/(auth)/reset-password": [~12,[5]],
-		"/(auth)/verify-email": [~13,[5]]
+		"/(auth)/auth": [~10,[5]],
+		"/(auth)/forgot-password": [~11,[5]],
+		"/(auth)/pending-approval": [~12,[5]],
+		"/(auth)/reset-password": [~13,[5]],
+		"/(app)/(protected)/users": [~9,[2,4],[3]],
+		"/(auth)/verify-email": [~14,[5]]
 	};
 
 export const hooks = {

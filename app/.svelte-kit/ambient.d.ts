@@ -62,6 +62,7 @@ declare module '$env/static/private' {
 	export const TERM_PROGRAM_VERSION: string;
 	export const FPATH: string;
 	export const WINDOWID: string;
+	export const npm_package_dependencies_daisyui: string;
 	export const npm_package_scripts_dev: string;
 	export const npm_package_scripts_dev_vite: string;
 	export const MY_RUBY_HOME: string;
@@ -71,6 +72,7 @@ declare module '$env/static/private' {
 	export const npm_config_registry: string;
 	export const LC_ALL: string;
 	export const POWERLINE_COMMAND: string;
+	export const npm_package_devDependencies_unplugin_icons: string;
 	export const npm_package_devDependencies_globals: string;
 	export const NVM_DIR: string;
 	export const POSH_SESSION_ID: string;
@@ -88,6 +90,7 @@ declare module '$env/static/private' {
 	export const PYENV_VIRTUALENV_DISABLE_PROMPT: string;
 	export const __CF_USER_TEXT_ENCODING: string;
 	export const npm_package_devDependencies_eslint: string;
+	export const npm_package_dependencies_theme_change: string;
 	export const rvm_proxy: string;
 	export const npm_execpath: string;
 	export const VIRTUAL_ENV_DISABLE_PROMPT: string;
@@ -114,6 +117,7 @@ declare module '$env/static/private' {
 	export const LANG: string;
 	export const rvm_sdk: string;
 	export const npm_package_devDependencies__sveltejs_vite_plugin_svelte: string;
+	export const npm_package_dependencies__iconify_json: string;
 	export const npm_package_name: string;
 	export const npm_package_scripts_build: string;
 	export const npm_config_version_commit_hooks: string;
@@ -247,6 +251,7 @@ declare module '$env/dynamic/private' {
 		TERM_PROGRAM_VERSION: string;
 		FPATH: string;
 		WINDOWID: string;
+		npm_package_dependencies_daisyui: string;
 		npm_package_scripts_dev: string;
 		npm_package_scripts_dev_vite: string;
 		MY_RUBY_HOME: string;
@@ -256,6 +261,7 @@ declare module '$env/dynamic/private' {
 		npm_config_registry: string;
 		LC_ALL: string;
 		POWERLINE_COMMAND: string;
+		npm_package_devDependencies_unplugin_icons: string;
 		npm_package_devDependencies_globals: string;
 		NVM_DIR: string;
 		POSH_SESSION_ID: string;
@@ -273,6 +279,7 @@ declare module '$env/dynamic/private' {
 		PYENV_VIRTUALENV_DISABLE_PROMPT: string;
 		__CF_USER_TEXT_ENCODING: string;
 		npm_package_devDependencies_eslint: string;
+		npm_package_dependencies_theme_change: string;
 		rvm_proxy: string;
 		npm_execpath: string;
 		VIRTUAL_ENV_DISABLE_PROMPT: string;
@@ -299,6 +306,7 @@ declare module '$env/dynamic/private' {
 		LANG: string;
 		rvm_sdk: string;
 		npm_package_devDependencies__sveltejs_vite_plugin_svelte: string;
+		npm_package_dependencies__iconify_json: string;
 		npm_package_name: string;
 		npm_package_scripts_build: string;
 		npm_config_version_commit_hooks: string;
