@@ -3,6 +3,7 @@
 	import IconChartBar from '~icons/heroicons/chart-bar-20-solid';
 	import IconUsers from '~icons/heroicons/users-20-solid';
 	import IconUser from '~icons/heroicons/user-20-solid';
+	import IconClipboardCheck from '~icons/heroicons/clipboard-document-check-20-solid';
 
 	let { data, children } = $props();
 
@@ -13,32 +14,48 @@
 		sidebarOpen = false;
 	}
 
-	const user = data?.user;
+	const user = $derived(data?.user);
+	const isAdmin = $derived(data?.isAdmin);
 
-	const menuItems = [
-		{
-			id: 'dashboard',
-			label: 'Dashboard',
-			icon: IconChartBar,
-			href: '/'
-		},
-		{
-			id: 'visitor',
-			label: 'Visitor Counter',
-			icon: IconUsers,
-			children: [
-				{ id: 'visitor-main', label: 'Main View', href: '/visitorcounter' },
-				{ id: 'visitor-report', label: 'Report', href: '/visitorcounter/report' },
-				{ id: 'visitor-stats', label: 'Statistics', href: '/visitorcounter/stats' }
-			]
-		},
-		{
-			id: 'users',
-			label: 'Users',
-			icon: IconUser,
-			href: '/users'
+	// Build menu items conditionally based on admin status
+	const menuItems = $derived(() => {
+		const items = [
+			{
+				id: 'dashboard',
+				label: 'Dashboard',
+				icon: IconChartBar,
+				href: '/'
+			},
+			{
+				id: 'visitor',
+				label: 'Visitor Counter',
+				icon: IconUsers,
+				children: [
+					{ id: 'visitor-main', label: 'Main View', href: '/visitorcounter' },
+					{ id: 'visitor-report', label: 'Report', href: '/visitorcounter/report' },
+					{ id: 'visitor-stats', label: 'Statistics', href: '/visitorcounter/stats' }
+				]
+			}
+		];
+
+		// Add admin-only menu items
+		if (isAdmin) {
+			items.push({
+				id: 'approvals',
+				label: 'Approvals',
+				icon: IconClipboardCheck,
+				href: '/approvals'
+			});
+			items.push({
+				id: 'users',
+				label: 'Users',
+				icon: IconUser,
+				href: '/users'
+			});
 		}
-	];
+
+		return items;
+	});
 </script>
 
 <!-- <div class="bg-base-200 flex min-h-screen">
@@ -72,7 +89,7 @@
 					>X</button
 				>
 			</div>
-			<SideMenu items={menuItems} user={data.user} />
+			<SideMenu items={menuItems()} user={data.user} />
 		</div>
 	</div>
 
@@ -83,7 +100,7 @@
 		class:lg:w-16={sidebarCollapsed}
 	>
 		<div class="border-base-300 bg-base-200 flex grow flex-col overflow-y-auto border-r">
-			<SideMenu items={menuItems} user={data.user} bind:collapsed={sidebarCollapsed} />
+			<SideMenu items={menuItems()} user={data.user} bind:collapsed={sidebarCollapsed} />
 		</div>
 	</div>
 

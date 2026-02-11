@@ -267,6 +267,36 @@ export const actions = {
 				});
 			}
 
+			// Check user account status
+			try {
+				const userAccess = await pb
+					.collection('user_access')
+					.getFirstListItem(`user="${userId}"`, { fields: 'status' });
+
+				if (userAccess.status !== 'active') {
+					pb.authStore.clear();
+					logger.info(`Login attempt by ${userAccess.status} user: ${data.email}`);
+					logAuditEvent({
+						eventType: AuditEventType.SIGNIN,
+						userId,
+						email: data.email,
+						ipAddress: clientIp,
+						success: false,
+						metadata: { reason: `account_${userAccess.status}` }
+					});
+
+					return fail(403, {
+						error: `Account is ${userAccess.status}. Please contact support.`
+					});
+				}
+			} catch (error) {
+				logger.error('Error checking user status:', error);
+				pb.authStore.clear();
+				return fail(500, {
+					error: 'An error occurred during login. Please try again.'
+				});
+			}
+
 			// Set cookie
 			const cookie = serializeAuthCookie(pb);
 			cookies.set('pb_auth', cookie, {
