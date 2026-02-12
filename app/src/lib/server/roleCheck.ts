@@ -3,6 +3,18 @@ import { logger } from '$lib/logger';
 
 const ACCESS_COLLECTION = 'user_access';
 
+const normaliseRoles = (roleValue: unknown): string[] => {
+	if (Array.isArray(roleValue)) {
+		return roleValue.filter((roleItem) => typeof roleItem === 'string');
+	}
+
+	if (typeof roleValue === 'string' && roleValue.length > 0) {
+		return [roleValue];
+	}
+
+	return [];
+};
+
 const getAccessRecordByUserId = async (userId: string) => {
 	try {
 		const pb = createPocketBaseInstance();
@@ -26,7 +38,8 @@ const getAccessRecordByUserId = async (userId: string) => {
 export async function isUserAdmin(userId: string): Promise<boolean> {
 	try {
 		const accessRecord = await getAccessRecordByUserId(userId);
-		return accessRecord?.role.includes('admin') ?? false;
+		const roles = normaliseRoles(accessRecord?.role);
+		return roles.includes('admin');
 	} catch (error) {
 		logger.error('Error checking admin status:', error);
 		return false;
@@ -46,23 +59,27 @@ export async function grantAdminRole(
 
 		// Verify admin is actually an admin
 		const requestingUser = await getAccessRecordByUserId(adminId);
-		if (!requestingUser || requestingUser.role !== 'admin') {
+		const requesterRoles = normaliseRoles(requestingUser?.role);
+		if (!requestingUser || !requesterRoles.includes('admin')) {
 			throw new Error('Only admins can grant roles');
 		}
 
 		const accessRecord = await getAccessRecordByUserId(userId);
+		const currentRoles = normaliseRoles(accessRecord?.role);
+		const nextRoles = currentRoles.includes('admin') ? currentRoles : [...currentRoles, 'admin'];
+
 		const accessRecordId = accessRecord
 			? accessRecord.id
 			: (
 					await pb.collection(ACCESS_COLLECTION).create({
 						user: userId,
 						approved: false,
-						role: 'admin'
+						role: nextRoles.length > 0 ? nextRoles : ['admin']
 					})
 				).id;
 
 		await pb.collection(ACCESS_COLLECTION).update(accessRecordId, {
-			role: 'admin'
+			role: nextRoles.length > 0 ? nextRoles : ['admin']
 		});
 
 		logger.info(`Admin role granted to ${userId} by ${adminId}`);
@@ -81,13 +98,14 @@ export async function revokeAdminRole(userId: string, adminId: string): Promise<
 
 		// Verify admin is actually an admin
 		const requestingUser = await getAccessRecordByUserId(adminId);
-		if (!requestingUser || requestingUser.role !== 'admin') {
+		const requesterRoles = normaliseRoles(requestingUser?.role);
+		if (!requestingUser || !requesterRoles.includes('admin')) {
 			throw new Error('Only admins can revoke roles');
 		}
 
 		// Prevent revoking last admin
 		const adminCount = await pb.collection(ACCESS_COLLECTION).getFullList({
-			filter: "role = 'admin'"
+			filter: "role ?= 'admin'"
 		});
 
 		const targetAccessRecord = await getAccessRecordByUserId(userId);
@@ -101,8 +119,13 @@ export async function revokeAdminRole(userId: string, adminId: string): Promise<
 			throw new Error('User access record not found');
 		}
 
+		const targetRoles = normaliseRoles(targetAccessRecord?.role).filter(
+			(roleItem) => roleItem !== 'admin'
+		);
+		const nextRoles = targetRoles.length > 0 ? targetRoles : ['user'];
+
 		await pb.collection(ACCESS_COLLECTION).update(targetAccessRecordId, {
-			role: 'user'
+			role: nextRoles
 		});
 
 		logger.info(`Admin role revoked from ${userId} by ${adminId}`);

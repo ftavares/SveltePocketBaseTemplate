@@ -128,10 +128,8 @@
 						{/if}
 
 						<div class="space-y-3">
-							<div class="form-control">
-								<label for="email" class="label">
-									<span class="label-text">Email address</span>
-								</label>
+							<fieldset class="fieldset">
+								<legend class="fieldset-legend">Email address</legend>
 								<input
 									id="email"
 									name="email"
@@ -145,16 +143,12 @@
 									placeholder="Email address"
 								/>
 								{#if errors?.email}
-									<label class="label">
-										<span class="label-text-alt text-error">{errors.email[0]}</span>
-									</label>
+									<p class="label text-error">{errors.email[0]}</p>
 								{/if}
-							</div>
+							</fieldset>
 
-							<div class="form-control">
-								<label for="password" class="label">
-									<span class="label-text">Password</span>
-								</label>
+							<fieldset class="fieldset">
+								<legend class="fieldset-legend">Password</legend>
 								<div class="relative">
 									<input
 										id="password"
@@ -179,17 +173,13 @@
 									</button>
 								</div>
 								{#if errors?.password}
-									<label class="label">
-										<span class="label-text-alt text-error">{errors.password[0]}</span>
-									</label>
+									<p class="label text-error">{errors.password[0]}</p>
 								{/if}
-							</div>
+							</fieldset>
 
 							{#if isSignUp}
-								<div class="form-control">
-									<label for="passwordConfirm" class="label">
-										<span class="label-text">Confirm password</span>
-									</label>
+								<fieldset class="fieldset">
+									<legend class="fieldset-legend">Confirm password</legend>
 									<input
 										id="passwordConfirm"
 										name="passwordConfirm"
@@ -204,13 +194,9 @@
 										placeholder="Confirm password"
 									/>
 									{#if errors?.passwordConfirm}
-										<label class="label">
-											<span class="label-text-alt text-error">
-												{errors.passwordConfirm[0]}
-											</span>
-										</label>
+										<p class="label text-error">{errors.passwordConfirm[0]}</p>
 									{/if}
-								</div>
+								</fieldset>
 							{/if}
 						</div>
 

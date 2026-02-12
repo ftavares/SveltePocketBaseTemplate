@@ -29,7 +29,7 @@ interface UserAccessRecord {
 	approvedAt?: string | null;
 	approvedBy?: string | null;
 	rejectionReason?: string | null;
-	role?: string;
+	role?: string[];
 	created?: string;
 	expand: {
 		user: {
@@ -73,7 +73,7 @@ export const ensureUserAccessRecord = async (userId: string): Promise<void> => {
 	await pb.collection('user_access').create({
 		user: userId,
 		approved: false,
-		role: 'user'
+		role: ['user']
 	});
 };
 

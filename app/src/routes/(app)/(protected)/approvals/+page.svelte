@@ -112,10 +112,8 @@
 			>
 				<input type="hidden" name="userId" value={selectedUser} />
 
-				<div class="form-control">
-					<label for="reason" class="label">
-						<span class="label-text">Reason for rejection (required)</span>
-					</label>
+				<fieldset class="fieldset">
+					<legend class="fieldset-legend">Reason for rejection (required)</legend>
 					<textarea
 						id="reason"
 						name="reason"
@@ -125,7 +123,7 @@
 						class="textarea textarea-bordered w-full"
 						rows={4}
 					></textarea>
-				</div>
+				</fieldset>
 
 				<div class="modal-action">
 					<button type="button" onclick={closeRejectModal} class="btn btn-ghost"> Cancel </button>

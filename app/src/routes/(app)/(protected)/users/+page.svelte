@@ -3,9 +3,13 @@
 	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import { onMount } from 'svelte';
+	import Drawer from '$components/drawer/Drawer.svelte';
 	import Pagination from '$components/Pagination.svelte';
 	import { openDrawer, closeDrawer } from '$components/drawer/drawer';
 	import { addSuccess, addError } from '$components/toast';
+	import UserForm from '$fragments/UserForm.svelte';
+	import EditUser from '$fragments/EditUser.svelte';
+
 
 	let { data }: { data: any } = $props();
 
@@ -76,18 +80,21 @@
 	}
 
 	function handleCreateUser() {
+		document.activeElement instanceof HTMLElement && document.activeElement.blur();
 		drawerMode = 'create';
 		selectedUserId = null;
 		openDrawer();
 	}
 
 	function handleEditUser(userId: string) {
+		document.activeElement instanceof HTMLElement && document.activeElement.blur();
 		drawerMode = 'edit';
 		selectedUserId = userId;
 		openDrawer();
 	}
 
 	function openDeleteModal(userId: string) {
+		document.activeElement instanceof HTMLElement && document.activeElement.blur();
 		userToDelete = userId;
 		deleteConfirmation = '';
 		deleteModalOpen = true;
@@ -101,6 +108,18 @@
 
 	function getRoleBadgeClass(role: string): string {
 		return role === 'admin' ? 'badge-error' : 'badge-primary';
+	}
+
+	function normaliseRoles(roleValue: unknown): string[] {
+		if (Array.isArray(roleValue)) {
+			return roleValue.filter((roleItem) => typeof roleItem === 'string');
+		}
+
+		if (typeof roleValue === 'string' && roleValue.length > 0) {
+			return [roleValue];
+		}
+
+		return [];
 	}
 
 	function getStatusBadgeClass(status: string): string {
@@ -117,7 +136,7 @@
 	}
 </script>
 
-<div class="bg-base-200 min-h-screen px-4 py-10 sm:px-6 lg:px-8">
+<div class="bg-base-200 px-4 py-10 sm:px-6 lg:px-8">
 	<div class="mx-auto max-w-7xl">
 		<!-- Header -->
 		<div class="mb-8 flex items-center justify-between">
@@ -237,7 +256,7 @@
 						<p class="text-base-content/70">No users found</p>
 					</div>
 				{:else}
-					<div class="overflow-x-auto">
+					<div class="overflow-visible">
 						<table class="table-zebra table">
 							<thead>
 								<tr>
@@ -257,9 +276,15 @@
 										<td>{user.expand?.user?.email || 'N/A'}</td>
 										<td>{user.expand?.user?.name || 'N/A'}</td>
 										<td>
-											<div class="badge {getRoleBadgeClass(user.role)}">
-												{user.role}
-											</div>
+											{#if normaliseRoles(user.role).length > 0}
+												<div class="flex flex-wrap gap-2">
+													{#each normaliseRoles(user.role) as roleValue (roleValue)}
+														<div class="badge {getRoleBadgeClass(roleValue)}">{roleValue}</div>
+													{/each}
+												</div>
+											{:else}
+												<div class="badge badge-ghost">None</div>
+											{/if}
 										</td>
 										<td>
 											<div class="badge {getStatusBadgeClass(user.status)}">
@@ -282,7 +307,7 @@
 										</td>
 										<td>{new Date(user.created).toLocaleDateString()}</td>
 										<td>
-											<div class="dropdown dropdown-end">
+											<div class="dropdown dropdown-end relative">
 												<button tabindex="0" class="btn btn-ghost btn-sm" aria-label="Actions">
 													<svg
 														xmlns="http://www.w3.org/2000/svg"
@@ -300,7 +325,7 @@
 													</svg>
 												</button>
 												<ul
-													class="menu dropdown-content rounded-box bg-base-100 z-10 w-52 p-2 shadow"
+													class="menu dropdown-content rounded-box bg-base-300 absolute top-full right-0 z-[1000] w-52 p-2 shadow"
 												>
 													<li>
 														<button onclick={() => handleEditUser(user.expand?.user?.id || '')}>
@@ -366,14 +391,18 @@
 				}}
 			>
 				<input type="hidden" name="userId" value={userToDelete || ''} />
-				<input
-					type="text"
-					name="confirmation"
-					class="input input-bordered w-full"
-					placeholder="Type DELETE"
-					bind:value={deleteConfirmation}
-					autocomplete="off"
-				/>
+				<fieldset class="fieldset">
+					<legend class="fieldset-legend">Confirmation</legend>
+					<input
+						type="text"
+						name="confirmation"
+						class="input input-bordered w-full"
+						placeholder="Type DELETE"
+						bind:value={deleteConfirmation}
+						autocomplete="off"
+					/>
+					<p class="label">Type DELETE to confirm the action.</p>
+				</fieldset>
 
 				<div class="modal-action">
 					<button type="button" class="btn" onclick={closeDeleteModal}>Cancel</button>
@@ -391,11 +420,11 @@
 
 <!-- Drawer for Create/Edit User -->
 {#if drawerMode === 'create'}
-	{#await import('$fragments/UserForm.svelte') then UserForm}
-		<UserForm.default />
-	{/await}
+	<Drawer>
+		<UserForm />
+	</Drawer>
 {:else if drawerMode === 'edit' && selectedUserId}
-	{#await import('$fragments/UserPermissions.svelte') then UserPermissions}
-		<UserPermissions.default userId={selectedUserId} />
-	{/await}
+	<Drawer>
+		<EditUser userId={selectedUserId} />
+	</Drawer>
 {/if}

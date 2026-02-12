@@ -9,6 +9,17 @@
 		isDrawOpen = newValue;
 	});
 
+	$effect(() => {
+		if (typeof document === 'undefined') return;
+		if (isDrawOpen) {
+			document.body.style.overflow = 'hidden';
+			return () => {
+				document.body.style.overflow = '';
+			};
+		}
+		document.body.style.overflow = '';
+	});
+
 	const handleClickAway = () => {
 		clear();
 		closeDrawer();
@@ -32,6 +43,8 @@
 			class="absolute {placement} bg-base-100 top-0 h-full overflow-y-auto shadow-xl transition-all duration-500 ease-initial {maxScreenSize} {isDrawOpen
 				? 'w-screen'
 				: 'w-0'}"
+			class:invisible={!isDrawOpen}
+			aria-hidden={!isDrawOpen}
 		>
 			{@render children?.()}
 		</div>

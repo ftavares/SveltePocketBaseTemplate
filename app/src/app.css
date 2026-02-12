@@ -24,6 +24,15 @@ body {
 	margin: 0;
 }
 
+/* DaisyUI toggle background image override */
+.toggle {
+	background-image: none !important;
+}
+
+.toggle:checked {
+	background-image: none !important;
+}
+
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {
 	:root {

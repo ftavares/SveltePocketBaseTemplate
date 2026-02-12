@@ -7,6 +7,7 @@ import {
 	createUser,
 	updateUserRole,
 	updateUserStatus,
+	updateUserDetails,
 	hardDeleteUser
 } from '$lib/server/userManagement';
 import { logger } from '$lib/logger';
@@ -16,8 +17,51 @@ const createUserSchema = z.object({
 	email: z.string().email('Invalid email address'),
 	name: z.string().min(1, 'Name is required'),
 	password: z.string().min(8, 'Password must be at least 8 characters'),
-	role: z.enum(['user', 'admin'])
+	roles: z.array(z.enum(['user', 'admin'])).min(1, 'Select at least one role')
 });
+
+const updateUserSchema = z
+	.object({
+		userId: z.string().min(1, 'User ID is required'),
+		name: z.string().min(1, 'Name is required'),
+		roles: z.array(z.enum(['user', 'admin'])).min(1, 'Select at least one role'),
+		status: z.enum(['active', 'locked', 'deleted']),
+		approved: z.boolean(),
+		verified: z.boolean(),
+		rejectionReason: z.string().optional(),
+		password: z.string().optional(),
+		passwordConfirm: z.string().optional()
+	})
+	.superRefine((data, ctx) => {
+		const hasPassword = Boolean(data.password?.length || data.passwordConfirm?.length);
+		const passwordValue = data.password ?? '';
+		const passwordConfirmValue = data.passwordConfirm ?? '';
+		const trimmedReason = data.rejectionReason?.trim() ?? '';
+
+		if (!data.approved && trimmedReason.length === 0) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: 'Rejection reason is required when not approved',
+				path: ['rejectionReason']
+			});
+		}
+
+		if (hasPassword && passwordValue.length < 8) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: 'Password must be at least 8 characters',
+				path: ['password']
+			});
+		}
+
+		if (hasPassword && passwordValue !== passwordConfirmValue) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: 'Passwords do not match',
+				path: ['passwordConfirm']
+			});
+		}
+	});
 
 export const load = async ({ locals, url, getClientAddress }: RequestEvent) => {
 	// Check if user is authenticated and is admin
@@ -170,7 +214,7 @@ export const actions = {
 		}
 
 		try {
-			await updateUserRole(targetUserId, newRole, userId, clientIp);
+			await updateUserRole(targetUserId, [newRole], userId, clientIp);
 			return { success: true, message: 'User role updated successfully' };
 		} catch (error) {
 			logger.error('Error changing user role:', error);
@@ -209,6 +253,65 @@ export const actions = {
 		} catch (error) {
 			logger.error('Error updating user status:', error);
 			return fail(500, { error: 'Failed to update user status' });
+		}
+	},
+
+	updateUser: async ({ request, locals, getClientAddress }: RequestEvent) => {
+		const userId = locals.pb?.authStore.model?.id;
+		const clientIp = getClientAddress();
+
+		if (!userId) {
+			return fail(401, { error: 'Not authenticated' });
+		}
+
+		const isAdmin = await isUserAdmin(userId);
+		if (!isAdmin) {
+			return fail(403, { error: 'Not authorized' });
+		}
+
+		const formData = await request.formData();
+		const roleValues = formData
+			.getAll('roles')
+			.filter((value): value is 'user' | 'admin' => value === 'user' || value === 'admin');
+		const rawData = {
+			userId: formData.get('userId') as string,
+			name: formData.get('name') as string,
+			roles: roleValues,
+			status: formData.get('status') as 'active' | 'locked' | 'deleted',
+			approved: formData.get('approved') === 'true',
+			verified: formData.get('verified') === 'true',
+			rejectionReason: (formData.get('rejectionReason') as string) || '',
+			password: (formData.get('password') as string) || '',
+			passwordConfirm: (formData.get('passwordConfirm') as string) || ''
+		};
+
+		const result = updateUserSchema.safeParse(rawData);
+		if (!result.success) {
+			const errorMessage = result.error.errors[0]?.message || 'Invalid input';
+			return fail(400, { error: errorMessage });
+		}
+
+		const targetUserId = result.data.userId;
+		if (targetUserId === userId) {
+			return fail(403, { error: 'Cannot modify your own account' });
+		}
+
+		const updateData = {
+			name: result.data.name,
+			role: result.data.roles,
+			status: result.data.status,
+			approved: result.data.approved,
+			verified: result.data.verified,
+			rejectionReason: result.data.rejectionReason?.trim() || '',
+			password: result.data.password?.trim() || ''
+		};
+
+		try {
+			await updateUserDetails(targetUserId, updateData, userId, clientIp);
+			return { success: true, message: 'User updated successfully' };
+		} catch (error) {
+			logger.error('Error updating user:', error);
+			return fail(500, { error: 'Failed to update user' });
 		}
 	},
 
@@ -264,11 +367,14 @@ export const actions = {
 		}
 
 		const formData = await request.formData();
+		const roleValues = formData
+			.getAll('roles')
+			.filter((value): value is 'user' | 'admin' => value === 'user' || value === 'admin');
 		const data = {
 			email: formData.get('email') as string,
 			name: formData.get('name') as string,
 			password: formData.get('password') as string,
-			role: formData.get('role') as 'user' | 'admin'
+			roles: roleValues
 		};
 
 		// Validate input
@@ -281,7 +387,7 @@ export const actions = {
 		}
 
 		try {
-			await createUser(data.email, data.name, data.password, data.role, userId, clientIp);
+			await createUser(data.email, data.name, data.password, data.roles, userId, clientIp);
 			return { success: true, message: 'User created successfully' };
 		} catch (error) {
 			logger.error('Error creating user:', error);

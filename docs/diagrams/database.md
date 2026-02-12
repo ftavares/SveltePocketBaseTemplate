@@ -32,7 +32,7 @@ Default PocketBase authentication collection.
 | approvedAt      | datetime | Optional approval timestamp          |
 | approvedBy      | relation | Optional relation to `users` (admin) |
 | rejectionReason | string   | Optional rejection reason            |
-| role            | string   | Select: user or admin                |
+| role            | string[] | Select (multi): user or admin        |
 | created         | datetime | Record creation timestamp            |
 | updated         | datetime | Record update timestamp              |
 

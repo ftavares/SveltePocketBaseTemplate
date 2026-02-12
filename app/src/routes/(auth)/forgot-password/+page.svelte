@@ -35,10 +35,8 @@
 								};
 							}}
 						>
-							<div class="form-control">
-								<label for="email" class="label">
-									<span class="label-text">Email address</span>
-								</label>
+							<fieldset class="fieldset">
+								<legend class="fieldset-legend">Email address</legend>
 								<input
 									id="email"
 									name="email"
@@ -48,7 +46,7 @@
 									class="input input-bordered w-full"
 									placeholder="Email address"
 								/>
-							</div>
+							</fieldset>
 
 							{#if form?.error}
 								<div class="alert alert-error">

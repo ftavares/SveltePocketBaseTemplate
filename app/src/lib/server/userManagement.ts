@@ -16,7 +16,7 @@ export interface UserAccessRecord {
 	approvedAt: string | null;
 	approvedBy: string | null;
 	rejectionReason: string | null;
-	role: string;
+	role: string[];
 	status: string;
 	created: string;
 	updated: string;
@@ -35,6 +35,16 @@ export interface UserAccessRecord {
 			name: string;
 		};
 	};
+}
+
+export interface UpdateUserDetailsInput {
+	name: string;
+	role: Array<'user' | 'admin'>;
+	status: 'active' | 'locked' | 'deleted';
+	approved: boolean;
+	verified: boolean;
+	rejectionReason?: string;
+	password?: string;
 }
 
 /**
@@ -57,7 +67,7 @@ export async function getAllUsers(
 		}
 
 		if (filters.role) {
-			filterParts.push(`role="${filters.role}"`);
+			filterParts.push(`role ?= "${filters.role}"`);
 		}
 
 		if (filters.status) {
@@ -86,7 +96,7 @@ export async function createUser(
 	email: string,
 	name: string,
 	password: string,
-	role: 'user' | 'admin',
+	roles: Array<'user' | 'admin'>,
 	adminId: string,
 	ipAddress: string
 ): Promise<{ userId: string; userAccessId: string }> {
@@ -105,7 +115,7 @@ export async function createUser(
 		// Create user_access record
 		const userAccess = await pb.collection('user_access').create({
 			user: user.id,
-			role,
+			role: roles,
 			approved: true, // Auto-approve admin-created users
 			approvedBy: adminId,
 			approvedAt: new Date().toISOString(),
@@ -122,7 +132,7 @@ export async function createUser(
 			metadata: {
 				createdUserId: user.id,
 				createdUserEmail: email,
-				role,
+				role: roles,
 				adminCreated: true
 			}
 		});
@@ -144,7 +154,7 @@ export async function createUser(
  */
 export async function updateUserRole(
 	targetUserId: string,
-	newRole: 'user' | 'admin',
+	newRoles: Array<'user' | 'admin'>,
 	adminId: string,
 	ipAddress: string
 ): Promise<void> {
@@ -163,7 +173,7 @@ export async function updateUserRole(
 
 		// Update role
 		await pb.collection('user_access').update(userAccess.id, {
-			role: newRole
+			role: newRoles
 		});
 
 		// Log the action
@@ -175,11 +185,11 @@ export async function updateUserRole(
 			metadata: {
 				targetUserId,
 				oldRole: userAccess.role,
-				newRole
+				newRole: newRoles
 			}
 		});
 
-		logger.info(`Admin ${adminId} changed role for user ${targetUserId} to ${newRole}`);
+		logger.info(`Admin ${adminId} changed role for user ${targetUserId} to ${newRoles.join(',')}`);
 	} catch (error) {
 		logger.error('Error updating user role:', error);
 		throw error;
@@ -229,6 +239,84 @@ export async function updateUserStatus(
 		logger.info(`Admin ${adminId} changed status for user ${targetUserId} to ${newStatus}`);
 	} catch (error) {
 		logger.error('Error updating user status:', error);
+		throw error;
+	}
+}
+
+/**
+ * Update user details except email
+ */
+export async function updateUserDetails(
+	targetUserId: string,
+	data: UpdateUserDetailsInput,
+	adminId: string,
+	ipAddress: string
+): Promise<void> {
+	if (targetUserId === adminId) {
+		throw new Error('Cannot modify your own account');
+	}
+
+	try {
+		const pb = createPocketBaseInstance();
+		const userAccess = await pb
+			.collection('user_access')
+			.getFirstListItem(`user="${targetUserId}"`);
+
+		const passwordValue = data.password?.trim() || '';
+		const userUpdateData = {
+			name: data.name,
+			verified: data.verified,
+			...(passwordValue
+				? {
+						password: passwordValue,
+						passwordConfirm: passwordValue
+					}
+				: {})
+		};
+
+		const trimmedReason = data.rejectionReason?.trim() || '';
+		const approvalUpdate = data.approved
+			? {
+					approved: true,
+					approvedAt: new Date().toISOString(),
+					approvedBy: adminId,
+					rejectionReason: null
+				}
+			: {
+					approved: false,
+					approvedAt: null,
+					approvedBy: null,
+					rejectionReason: trimmedReason || null
+				};
+
+		const accessUpdateData = {
+			role: data.role,
+			status: data.status,
+			...approvalUpdate
+		};
+
+		await pb.collection('users').update(targetUserId, userUpdateData);
+		await pb.collection('user_access').update(userAccess.id, accessUpdateData);
+
+		logAuditEvent({
+			eventType: 'user_updated' as AuditEventType,
+			userId: adminId,
+			ipAddress,
+			success: true,
+			metadata: {
+				targetUserId,
+				updatedName: data.name,
+				updatedRole: data.role,
+				updatedStatus: data.status,
+				updatedApproved: data.approved,
+				updatedVerified: data.verified,
+				passwordUpdated: Boolean(passwordValue)
+			}
+		});
+
+		logger.info(`Admin ${adminId} updated user ${targetUserId}`);
+	} catch (error) {
+		logger.error('Error updating user details:', error);
 		throw error;
 	}
 }

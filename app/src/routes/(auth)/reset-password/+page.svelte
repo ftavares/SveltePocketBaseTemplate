@@ -31,10 +31,8 @@
 						}}
 					>
 						<div class="space-y-3">
-							<div class="form-control">
-								<label for="password" class="label">
-									<span class="label-text">New Password</span>
-								</label>
+							<fieldset class="fieldset">
+								<legend class="fieldset-legend">New Password</legend>
 								<input
 									id="password"
 									name="password"
@@ -45,12 +43,10 @@
 									class="input input-bordered w-full"
 									placeholder="New password"
 								/>
-							</div>
+							</fieldset>
 
-							<div class="form-control">
-								<label for="passwordConfirm" class="label">
-									<span class="label-text">Confirm New Password</span>
-								</label>
+							<fieldset class="fieldset">
+								<legend class="fieldset-legend">Confirm New Password</legend>
 								<input
 									id="passwordConfirm"
 									name="passwordConfirm"
@@ -61,7 +57,7 @@
 									class="input input-bordered w-full"
 									placeholder="Confirm new password"
 								/>
-							</div>
+							</fieldset>
 						</div>
 
 						{#if form?.error}
