@@ -104,7 +104,7 @@
 					id="email"
 					name="email"
 					type="email"
-					class="input {errors.email ? 'input-error' : ''}"
+					class="input w-full {errors.email ? 'input-error' : ''}"
 					placeholder="user@example.com"
 					bind:value={email}
 					required
@@ -122,7 +122,7 @@
 					id="name"
 					name="name"
 					type="text"
-					class="input {errors.name ? 'input-error' : ''}"
+					class="input w-full {errors.name ? 'input-error' : ''}"
 					placeholder="John Doe"
 					bind:value={name}
 					required
@@ -140,7 +140,7 @@
 					id="password"
 					name="password"
 					type="password"
-					class="input {errors.password ? 'input-error' : ''}"
+					class="input w-full {errors.password ? 'input-error' : ''}"
 					placeholder="Minimum 8 characters"
 					bind:value={password}
 					required

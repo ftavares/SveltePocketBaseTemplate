@@ -67,7 +67,11 @@ export async function getAllUsers(
 		}
 
 		if (filters.role) {
-			filterParts.push(`role ?= "${filters.role}"`);
+			const roleValue = filters.role.replace(/"/g, '\\"');
+			const roleJsonToken = `\\"${roleValue}\\"`;
+			filterParts.push(
+				`(role ?= "${roleValue}" || role = "${roleValue}" || role ~ "${roleJsonToken}")`
+			);
 		}
 
 		if (filters.status) {

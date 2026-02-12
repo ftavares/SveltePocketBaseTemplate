@@ -245,7 +245,7 @@
 				{/if}
 			</div>
 
-			<div class="mt-6 flex gap-2">
+			<div class="m-6 flex gap-2">
 				<button
 					type="button"
 					class="btn btn-ghost flex-1"

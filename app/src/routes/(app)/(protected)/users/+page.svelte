@@ -7,9 +7,7 @@
 	import Pagination from '$components/Pagination.svelte';
 	import { openDrawer, closeDrawer } from '$components/drawer/drawer';
 	import { addSuccess, addError } from '$components/toast';
-	import UserForm from '$fragments/UserForm.svelte';
-	import EditUser from '$fragments/EditUser.svelte';
-
+	import { UserForm, EditUser } from '$fragments';
 
 	let { data }: { data: any } = $props();
 

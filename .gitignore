@@ -1,31 +1,32 @@
-test-results
-node_modules
+# Node
+node_modules/
 
-# Output
-.output
-.vercel
-.netlify
-.wrangler
-/.svelte-kit
-/build
+# SvelteKit
+.svelte-kit/
+.vite/
+build/
+dist/
 
-# OS
-.DS_Store
-Thumbs.db
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # Env
 .env
 .env.*
-!.env.example
-!.env.test
 
-# Vite
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
+# OS
+.DS_Store
 
-# PocketBase
+# Testing
+coverage/
+playwright-report/
+
+# PocketBase data
 pb/pb_data/
 
-# Paraglide
-src/lib/paraglide
-project.inlang/cache/
+# Editor
+.vscode/
+.idea/
